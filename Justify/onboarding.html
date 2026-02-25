@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Justify | Onboarding</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Outfit:wght@500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        .onboarding-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .onboarding-card {
+            width: 100%;
+            max-width: 600px;
+            padding: 48px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        .step-indicator {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+
+        .step-dot {
+            height: 4px;
+            flex: 1;
+            background: var(--acc-low-contrast);
+            border-radius: 2px;
+        }
+
+        .step-dot.active {
+            background: var(--acc-primary);
+        }
+
+        .onboarding-step {
+            display: none;
+            opacity: 0;
+        }
+
+        .onboarding-step.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .privacy-box {
+            background: rgba(var(--acc-primary-rgb), 0.03);
+            border-left: 4px solid var(--acc-primary);
+            padding: 16px;
+            margin-bottom: 24px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.85rem;
+            color: var(--acc-secondary);
+            line-height: 1.5;
+        }
+
+        .privacy-box strong {
+            color: var(--acc-primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        select,
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--acc-border);
+            color: black;
+            font-family: var(--font-body);
+            margin-bottom: 20px;
+            appearance: none;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--acc-primary);
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--acc-secondary);
+            font-size: 0.9rem;
+        }
+
+        .detect-btn {
+            background: none;
+            border: 1px solid var(--acc-primary);
+            color: var(--acc-primary);
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            width: fit-content;
+        }
+
+        .detect-btn:hover {
+            background: rgba(var(--acc-primary-rgb), 0.05);
+            transform: translateY(-1px);
+        }
+
+        .detect-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .autocomplete-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .autocomplete-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--acc-border);
+            border-top: none;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 0 0 4px 4px;
+        }
+
+        .autocomplete-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item:hover {
+            background: #f9f9f9;
+            color: var(--acc-primary);
+        }
+
+        .autocomplete-item .sub-text {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--acc-secondary);
+            margin-top: 2px;
+        }
+
+        .loading-shimmer {
+            animation: shimmer 1.5s infinite linear;
+            background: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%);
+            background-size: 800px 104px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -468px 0;
+            }
+
+            100% {
+                background-position: 468px 0;
+            }
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .flex-item {
+            flex: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="onboarding-container">
+        <div class="onboarding-card">
+            <div style="text-align: center; margin-bottom: 32px;">
+                <a href="index.html"><img src="2.png" alt="Justify" style="height: 32px;"></a>
+            </div>
+            <div class="step-indicator">
+                <div class="step-dot active"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+
+            <div id="step-1" class="onboarding-step active">
+                <h2 style="font-size: 2.2rem; margin-bottom: 8px; font-weight: 600;" data-i18n="personalize">Personalize
+                    Experience</h2>
+                <p style="color: var(--acc-secondary); margin-bottom: 32px;" data-i18n="onboardingSub1">Tell us a bit
+                    about yourself to tailor your insights.</p>
+
+                <div class="form-group">
+                    <label class="input-label" data-i18n="nameLabel">Full Name</label>
+                    <input type="text" id="user-name" placeholder="John Doe" autocomplete="name">
+                </div>
+
+                <div class="flex-row">
+                    <div class="flex-item">
+                        <label class="input-label" data-i18n="ageLabel">Age</label>
+                        <input type="number" id="user-age" placeholder="25" min="1" max="120">
+                    </div>
+                    <div class="flex-item">
+                        <label class="input-label" data-i18n="genderLabel">Gender</label>
+                        <select id="user-gender">
+                            <option value="">Select</option>
+                            <option value="male" data-i18n="male">Male</option>
+                            <option value="female" data-i18n="female">Female</option>
+                            <option value="other" data-i18n="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn next-step" data-next="2" data-i18n="continue"
+                    style="width: 100%; margin-top: 20px;">Continue</button>
+            </div>
+
+            <div id="step-2" class="onboarding-step">
+                <h2 style="font-size: 2.2rem; margin-bottom: 8px; font-weight: 600;" data-i18n="localizedContext">
+                    Localized Context</h2>
+                <p style="color: var(--acc-secondary); margin-bottom: 32px;" data-i18n="onboardingSub2">Legal
+                    intelligence varies by region. Select your location.</p>
+
+                <div class="privacy-box">
+                    <strong><svg style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg> Privacy & Security</strong>
+                    We use your location only to provide regional legal context. Your precise live GPS history is never
+                    tracked or stored.
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <label class="input-label" style="margin-bottom: 0;">Location Selection</label>
+                    <button id="detect-location" class="detect-btn" style="margin-bottom: 0;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                            <circle cx="12" cy="10" r="3" />
+                        </svg>
+                        <span>Detect My Location</span>
+                    </button>
+                </div>
+
+                <div class="flex-row">
+                    <div class="flex-item">
+                        <label class="input-label" data-i18n="stateLabel">State</label>
+                        <select id="user-state">
+                            <option value="" data-i18n="selectState">Loading States...</option>
+                        </select>
+                    </div>
+                    <div class="flex-item">
+                        <label class="input-label" data-i18n="cityLabel">District</label>
+                        <select id="user-district" disabled>
+                            <option value="" data-i18n="selectDistrict">Select District</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label class="input-label" data-i18n="villageLabel">Village / Town / City (Search)</label>
+                <div class="autocomplete-container">
+                    <input type="text" id="user-village" placeholder="Search your village or city..."
+                        autocomplete="off">
+                    <div id="village-results" class="autocomplete-results"></div>
+                </div>
+
+                <div style="margin-top: 40px; display: flex; gap: 16px;">
+                    <button class="btn" style="flex: 1; background: #f1f3f5; color: #495057; border: none;"
+                        onclick="navigateStep(1)" data-i18n="back">Back</button>
+                    <button class="btn next-step" data-next="3" data-i18n="continue" style="flex: 2;">Continue</button>
+                </div>
+            </div>
+
+            <div id="step-3" class="onboarding-step">
+                <h2 style="font-size: 2.2rem; margin-bottom: 8px; font-weight: 600;" data-i18n="allSet">All Set!</h2>
+                <p style="color: var(--acc-secondary); margin-bottom: 32px;" data-i18n="onboardingSub3">Your legal
+                    command center is ready.</p>
+
+                <div class="glass"
+                    style="padding: 24px; margin-bottom: 32px; border-radius: 16px; border-color: var(--acc-primary);">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="summary-item">
+                            <span class="summary-label">Name</span>
+                            <span class="summary-value" id="summary-name">Loading...</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Age</span>
+                            <span class="summary-value" id="summary-age">Loading...</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Gender</span>
+                            <span class="summary-value" id="summary-gender">Loading...</span>
+                        </div>
+                        <div>
+                            <p
+                                style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--acc-secondary); margin-bottom: 4px;">
+                                Language</p>
+                            <p id="summary-lang" style="font-weight: 500;">-</p>
+                        </div>
+                        <div style="grid-column: span 2;">
+                            <p
+                                style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--acc-secondary); margin-bottom: 4px;">
+                                Location</p>
+                            <p id="summary-location" style="font-weight: 500;">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" id="finish-onboarding" style="width: 100%;" data-i18n="goDashboard">Go to
+                    Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/firebase-config.js"></script>
+    <script src="js/i18n.js"></script>
+    <script>
+        let allLocationData = null;
+        let currentStep = 1;
+
+        async function fetchIndianData() {
+            try {
+                const response = await fetch('https://raw.githubusercontent.com/sab99r/Indian-States-And-Districts/master/states-and-districts.json');
+                const data = await response.json();
+                allLocationData = data.states;
+                populateStates();
+            } catch (error) {
+                console.error('Error fetching Indian location data:', error);
+            }
+        }
+
+        function populateStates() {
+            const stateSelect = document.getElementById('user-state');
+            stateSelect.innerHTML = '<option value="">Select State</option>';
+            allLocationData.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.state;
+                option.textContent = item.state;
+                stateSelect.appendChild(option);
+            });
+        }
+
+        function navigateStep(targetStep) {
+            const currentEl = document.getElementById(`step-${currentStep}`);
+            const nextEl = document.getElementById(`step-${targetStep}`);
+            const dots = document.querySelectorAll('.step-dot');
+
+            gsap.to(currentEl, {
+                opacity: 0,
+                x: targetStep > currentStep ? -20 : 20,
+                duration: 0.3,
+                onComplete: () => {
+                    currentEl.classList.remove('active');
+                    nextEl.classList.add('active');
+                    gsap.fromTo(nextEl,
+                        { opacity: 0, x: targetStep > currentStep ? 20 : -20 },
+                        { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }
+                    );
+                    currentStep = targetStep;
+                    dots.forEach((dot, idx) => dot.classList.toggle('active', idx < currentStep));
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchIndianData();
+
+            // Entry Animation
+            gsap.from('.onboarding-card', {
+                opacity: 0,
+                y: 30,
+                duration: 1,
+                ease: "power3.out",
+                delay: 0.2
+            });
+
+            // Check if already onboarded
+            if (localStorage.getItem('justify_user_onboarded') === 'true') {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            const stateSelect = document.getElementById('user-state');
+            const districtSelect = document.getElementById('user-district');
+            const villageInput = document.getElementById('user-village');
+            const villageResults = document.getElementById('village-results');
+            const detectBtn = document.getElementById('detect-location');
+
+            // Set profile data if already in LS (for back navigation)
+            if (localStorage.getItem('justify_user_name')) document.getElementById('user-name').value = localStorage.getItem('justify_user_name');
+            if (localStorage.getItem('justify_user_age')) document.getElementById('user-age').value = localStorage.getItem('justify_user_age');
+            if (localStorage.getItem('justify_user_gender')) document.getElementById('user-gender').value = localStorage.getItem('justify_user_gender');
+
+            stateSelect.addEventListener('change', () => {
+                const selectedStateName = stateSelect.value;
+                districtSelect.innerHTML = '<option value="">Select District</option>';
+                if (selectedStateName) {
+                    const stateData = allLocationData.find(s => s.state === selectedStateName);
+                    if (stateData && stateData.districts) {
+                        districtSelect.disabled = false;
+                        stateData.districts.forEach(dist => {
+                            const option = document.createElement('option');
+                            option.value = dist;
+                            option.textContent = dist;
+                            districtSelect.appendChild(option);
+                        });
+                    }
+                } else {
+                    districtSelect.disabled = true;
+                }
+            });
+
+            // Village Autocomplete with Debounce
+            let debounceTimer;
+            villageInput.addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                const query = villageInput.value.trim();
+
+                if (query.length < 3) {
+                    villageResults.style.display = 'none';
+                    return;
+                }
+
+                debounceTimer = setTimeout(async () => {
+                    try {
+                        const state = stateSelect.value;
+                        // Search India specifically, and filter by state if selected
+                        let searchUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}, India&limit=5&addressdetails=1`;
+                        if (state) searchUrl += `&state=${encodeURIComponent(state)}`;
+
+                        const response = await fetch(searchUrl);
+                        const results = await response.json();
+
+                        displayVillageResults(results);
+                    } catch (error) {
+                        console.error('Autocomplete error:', error);
+                    }
+                }, 500);
+            });
+
+            function displayVillageResults(results) {
+                villageResults.innerHTML = '';
+                if (results.length === 0) {
+                    villageResults.style.display = 'none';
+                    return;
+                }
+
+                results.forEach(res => {
+                    const div = document.createElement('div');
+                    div.className = 'autocomplete-item';
+                    const name = res.display_name.split(',')[0];
+                    const sub = res.display_name.split(',').slice(1, 3).join(',');
+                    div.innerHTML = `<strong>${name}</strong><span class="sub-text">${sub}</span>`;
+
+                    div.onclick = () => {
+                        villageInput.value = name;
+                        villageResults.style.display = 'none';
+
+                        // Map state and district if possible from OSM result
+                        if (res.address) {
+                            const osms = res.address.state || res.address.province;
+                            const osmd = res.address.city || res.address.district || res.address.county;
+
+                            if (osms) {
+                                let matched = allLocationData.find(s => osms.toLowerCase().includes(s.state.toLowerCase()));
+                                if (matched) {
+                                    stateSelect.value = matched.state;
+                                    stateSelect.dispatchEvent(new Event('change'));
+                                    if (osmd) {
+                                        let matchedDist = matched.districts.find(d => osmd.toLowerCase().includes(d.toLowerCase()));
+                                        if (matchedDist) districtSelect.value = matchedDist;
+                                    }
+                                }
+                            }
+                        }
+                    };
+                    villageResults.appendChild(div);
+                });
+                villageResults.style.display = 'block';
+            }
+
+            // Close results on click outside
+            document.addEventListener('click', (e) => {
+                if (!villageInput.contains(e.target) && !villageResults.contains(e.target)) {
+                    villageResults.style.display = 'none';
+                }
+            });
+
+            // Geolocation Logic
+            detectBtn.addEventListener('click', () => {
+                const btnText = detectBtn.querySelector('span');
+                const originalText = btnText.textContent;
+                btnText.textContent = 'Detecting...';
+                detectBtn.disabled = true;
+
+                if (!navigator.geolocation) {
+                    alert('Geolocation is not supported by your browser');
+                    btnText.textContent = originalText;
+                    detectBtn.disabled = false;
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(async (position) => {
+                    const { latitude, longitude } = position.coords;
+
+                    if (!allLocationData) {
+                        alert('Location database is still loading. Please wait a moment and try again.');
+                        btnText.textContent = originalText;
+                        detectBtn.disabled = false;
+                        return;
+                    }
+
+                    try {
+                        // Attempt fetch with fallback
+                        let response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1`);
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                        const data = await response.json();
+                        const address = data.address;
+                        console.log('Detected Full Address:', address);
+
+                        if (!address) throw new Error("No address data in response.");
+
+                        const osms = address.state || address.province || address.region;
+                        const osmd = address.city || address.district || address.state_district || address.county || address.municipality;
+                        const osmV = address.city || address.town || address.village || address.suburb || address.neighbourhood || address.hamlet || address.municipality;
+
+                        // Fuzzy State Matching
+                        let matchedState = allLocationData.find(s => {
+                            if (!osms) return false;
+                            const nS = s.state.toLowerCase();
+                            const nO = osms.toLowerCase();
+                            return nO.includes(nS) || nS.includes(nO);
+                        });
+
+                        if (matchedState) {
+                            stateSelect.value = matchedState.state;
+                            stateSelect.dispatchEvent(new Event('change'));
+
+                            // Fuzzy District Matching
+                            if (osmd) {
+                                let matchedDist = matchedState.districts.find(d => {
+                                    const nD = d.toLowerCase();
+                                    const nOD = osmd.toLowerCase();
+                                    return nOD.includes(nD) || nD.includes(nOD);
+                                });
+                                if (matchedDist) districtSelect.value = matchedDist;
+                            }
+
+                            if (osmV) {
+                                villageInput.value = osmV;
+                                villageResults.style.display = 'none';
+                            }
+                        } else {
+                            alert(`Detected location in ${osms || 'Unknown Region'}, but it doesn't match our database. Please select manually.`);
+                        }
+
+                    } catch (error) {
+                        console.error('Reverse Geocode Error:', error);
+                        alert(`Auto-detection failed: ${error.message}. Please select your location manually.`);
+                    } finally {
+                        btnText.textContent = originalText;
+                        detectBtn.disabled = false;
+                    }
+                }, (error) => {
+                    console.error('Geolocation Permission/Sensor Error:', error);
+                    let msg = 'Could not get your location.';
+                    if (error.code === 1) msg = 'Location access denied. Please enable it in browser settings.';
+                    if (error.code === 2) msg = 'Position unavailable (No GPS/Network signal).';
+                    if (error.code === 3) msg = 'Detection timed out. Please try again.';
+                    alert(msg);
+                    btnText.textContent = originalText;
+                    detectBtn.disabled = false;
+                }, { timeout: 10000 });
+            });
+
+            document.querySelectorAll('.next-step').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const currentStep = document.querySelector('.onboarding-step.active');
+                    const nextId = parseInt(btn.getAttribute('data-next'));
+
+                    if (nextId === 2) {
+                        const name = document.getElementById('user-name').value.trim();
+                        const age = document.getElementById('user-age').value.trim();
+                        const gender = document.getElementById('user-gender').value;
+                        const ageVal = parseInt(age);
+                        if (!name || !age || !gender) {
+                            alert('Please fill out all profile fields.'); return;
+                        }
+                        if (ageVal < 18) {
+                            alert('Access Restricted: Justify is only available to users aged 18 and above for legal clarity and compliance.');
+                            return;
+                        }
+                        localStorage.setItem('justify_user_name', name);
+                        localStorage.setItem('justify_user_age', age);
+                        localStorage.setItem('justify_user_gender', gender);
+
+                        // Live sync to summary
+                        document.getElementById('summary-name').textContent = name;
+                        document.getElementById('summary-age').textContent = age;
+                        document.getElementById('summary-gender').textContent = gender.charAt(0).toUpperCase() + gender.slice(1);
+                    }
+                    if (nextId === 3) {
+                        const state = stateSelect.value;
+                        const district = districtSelect.value;
+                        const village = villageInput.value.trim();
+                        if (!state || !district || !village) {
+                            alert('Please select your complete location.'); return;
+                        }
+                        localStorage.setItem('justify_user_state', state);
+                        localStorage.setItem('justify_user_district', district);
+                        localStorage.setItem('justify_user_village', village);
+
+                        // Live sync to summary
+                        document.getElementById('summary-location').textContent = `${village}, ${district}, ${state}`;
+                        document.getElementById('summary-lang').textContent = (localStorage.getItem('justify_lang') || 'en').toUpperCase();
+                    }
+                    navigateStep(nextId);
+                });
+            });
+
+            document.getElementById('finish-onboarding').addEventListener('click', async () => {
+                const finishBtn = document.getElementById('finish-onboarding');
+                finishBtn.disabled = true;
+                const originalBtnText = finishBtn.textContent;
+                finishBtn.textContent = 'SAVING TO CLOUD...';
+
+                // 1. Prepare Data
+                const onboardingData = {
+                    onboarding_completed: true,
+                    name: localStorage.getItem('justify_user_name'),
+                    age: localStorage.getItem('justify_user_age'),
+                    gender: localStorage.getItem('justify_user_gender'),
+                    state: localStorage.getItem('justify_user_state'),
+                    district: localStorage.getItem('justify_user_district'),
+                    village: localStorage.getItem('justify_user_village'),
+                    language: localStorage.getItem('justify_lang') || 'en',
+                    updatedAt: new Date().toISOString()
+                };
+
+                // 2. Mandatory Cloud Sync
+                if (window.fbAuth && window.fbAuth.auth.currentUser) {
+                    const { auth, db, doc, setDoc } = window.fbAuth;
+                    const user = auth.currentUser;
+
+                    try {
+                        console.log("Synchronizing profile for UID:", user.uid);
+                        await setDoc(doc(db, "users", user.uid), onboardingData, { merge: true });
+                        console.log("Cloud sync successful.");
+
+                        // Mark locally only AFTER cloud success
+                        localStorage.setItem('justify_user_onboarded', 'true');
+                        window.location.href = 'dashboard.html';
+                    } catch (err) {
+                        console.error("Cloud sync failed:", err);
+                        finishBtn.disabled = false;
+                        finishBtn.textContent = originalBtnText;
+
+                        let errorMsg = "Could not save your profile to the cloud.";
+                        if (err.code === 'permission-denied') {
+                            errorMsg += "\n\nReason: Access Denied. Please ensure your Firestore Security Rules allow writes.";
+                        } else if (err.code === 'not-found') {
+                            errorMsg += "\n\nReason: Database 'justify' not found. Please create it in Firebase Console.";
+                        }
+                        alert(errorMsg);
+                    }
+                } else {
+                    alert("No active session found. Please sign in again.");
+                    window.location.href = 'auth.html';
+                }
+            });
+
+            // Improved Auth Guard with Robust Fallback
+            const initGuard = async () => {
+                const pollAuth = setInterval(async () => {
+                    if (window.fbAuth) {
+                        clearInterval(pollAuth);
+                        const { auth, onAuthStateChanged, db, doc, getDoc } = window.fbAuth;
+                        onAuthStateChanged(auth, async (user) => {
+                            if (!user) {
+                                window.location.href = 'auth.html';
+                                return;
+                            }
+
+                            // 1. Check Local First (Fast)
+                            if (localStorage.getItem('justify_user_onboarded') === 'true') {
+                                window.location.href = 'dashboard.html';
+                                return;
+                            }
+
+                            // 2. Background Cloud Sync (Don't block if fails)
+                            try {
+                                const userDoc = await getDoc(doc(db, "users", user.uid));
+                                if (userDoc.exists() && userDoc.data().onboarding_completed) {
+                                    localStorage.setItem('justify_user_onboarded', 'true');
+                                    window.location.href = 'dashboard.html';
+                                }
+                            } catch (e) {
+                                console.warn("Background persistence check failed:", e.message);
+                            }
+                        });
+                    }
+                }, 100);
+            };
+            initGuard();
+        });
+    </script>
+</body>
+
+</html>

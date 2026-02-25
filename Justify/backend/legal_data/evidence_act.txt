@@ -1,0 +1,16 @@
+INDIAN EVIDENCE ACT - SELECTED SECTIONS FOR RAG
+----------------------------------------------
+
+Section 3: Interpretation-clause
+"Evidence"—"Evidence" means and includes—
+(1) all statements which the Court permits or requires to be made before it by witnesses...
+(2) all documents including electronic records produced for the inspection of the Court...
+
+Section 5: Evidence may be given of facts in issue and relevant facts
+Evidence may be given in any suit or proceeding of the existence of non-existence of every fact in issue and of such other facts as are hereinafter declared to be relevant, and of no others.
+
+Section 61: Proof of contents of documents
+The contents of documents may be proved either by primary or by secondary evidence.
+
+Section 65B: Admissibility of electronic records
+Notwithstanding anything contained in this Act, any information contained in an electronic record which is printed on a paper, stored, recorded or copied in optical or magnetic media... shall be deemed to be also a document...

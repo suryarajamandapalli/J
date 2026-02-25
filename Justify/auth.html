@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Justify | Sign In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Outfit:wght@500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            padding: 48px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .auth-header img {
+            height: 48px;
+            margin-bottom: 24px;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--acc-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--acc-border);
+            color: black;
+            font-family: var(--font-body);
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--acc-primary);
+        }
+
+        .auth-btn {
+            width: 100%;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        .auth-toggle {
+            font-size: 0.9rem;
+            color: var(--acc-secondary);
+        }
+
+        .auth-toggle span {
+            color: var(--acc-primary);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-container">
+        <div class="auth-card glass">
+            <div class="auth-header">
+                <a href="index.html"><img src="2.png" alt="Justify" class="sidebar-logo"></a>
+                <h2 id="auth-title" data-i18n="welcomeBack">Welcome Back</h2>
+                <p style="color: var(--acc-secondary); margin-bottom: 32px; font-size: 0.9rem;" data-i18n="authSubtext">
+                    Please enter your details to continue.</p>
+            </div>
+
+            <button class="google-btn" id="google-signin">
+                <svg width="20" height="20" viewBox="0 0 24 24">
+                    <path fill="#4285F4"
+                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                    <path fill="#34A853"
+                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                    <path fill="#FBBC05"
+                        d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.84z" />
+                    <path fill="#EA4335"
+                        d="M12 1c-4.3 0-8.01 2.47-9.82 6.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53 1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1z" />
+                </svg>
+                <span data-i18n="googleSignIn">Continue with Google</span>
+            </button>
+
+            <div class="google-divider" data-i18n="or">OR</div>
+
+            <form id="auth-form">
+                <div class="input-group">
+                    <label id="input-label" data-i18n="emailLabel">Email or Phone Number</label>
+                    <input type="text" id="auth-identifier" placeholder="email@company.com or +91..." required>
+                </div>
+
+                <div id="password-section" class="input-group">
+                    <label data-i18n="passwordLabel">Password</label>
+                    <input type="password" id="auth-password" placeholder="••••••••">
+                </div>
+
+                <div id="otp-section" class="input-group" style="display: none;">
+                    <label>OTP Verification</label>
+                    <input type="text" id="auth-otp" placeholder="Enter 6-digit OTP">
+                    <div id="recaptcha-container"></div>
+                </div>
+
+                <button type="submit" class="btn auth-btn" data-i18n="signIn">Sign In</button>
+                <button type="button" id="verify-otp-btn" class="btn auth-btn" style="display: none;">Verify
+                    OTP</button>
+            </form>
+
+            <div id="auth-message" style="margin-top: 20px; font-size: 0.85rem; text-align: center; display: none;">
+            </div>
+
+            <div class="auth-toggle">
+                <span data-i18n="noAccount">Don't have an account?</span> <span id="toggle-auth"
+                    data-i18n="toggleCreate">Create one</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Support -->
+    <script type="module" src="js/firebase-config.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            gsap.to('.auth-card', {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                ease: "power3.out",
+                delay: 0.2
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Justify | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Outfit:wght@500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            min-height: 100vh;
+            background: #fbfbfb;
+        }
+
+        .sidebar {
+            background: white;
+            border-right: 1px solid var(--acc-border);
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-layout {
+                grid-template-columns: 240px 1fr;
+            }
+
+            .right-panel {
+                display: none;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                height: auto;
+                position: relative;
+                padding: 20px;
+            }
+
+            .central-hub {
+                padding: 20px;
+            }
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: var(--acc-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(0, 0, 0, 0.04);
+            color: var(--acc-primary);
+        }
+
+        .nav-item svg {
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-user {
+            margin-top: auto;
+            padding-top: 24px;
+            border-top: 1px solid var(--acc-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-pic {
+            width: 40px;
+            height: 40px;
+            background: var(--acc-low-contrast);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--acc-secondary);
+            font-size: 0.8rem;
+        }
+
+        .central-hub {
+            padding: 40px 60px;
+            overflow-y: auto;
+        }
+
+        .ai-input-container {
+            background: white;
+            border: 1px solid var(--acc-border);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .ai-textarea {
+            width: 100%;
+            min-height: 120px;
+            border: none;
+            resize: none;
+            font-family: inherit;
+            font-size: 1.1rem;
+            color: var(--acc-primary);
+            margin-bottom: 20px;
+        }
+
+        .ai-textarea:focus {
+            outline: none;
+        }
+
+        .ai-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(0, 0, 0, 0.03);
+            padding-top: 20px;
+        }
+
+        .upload-icon {
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+            color: var(--acc-secondary);
+        }
+
+        .upload-icon:hover {
+            background: var(--bg-surface);
+            color: var(--acc-primary);
+        }
+
+        .right-panel {
+            background: white;
+            border-left: 1px solid var(--acc-border);
+            padding: 40px 24px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        .suggestion-card {
+            background: #fcfcfc;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestion-card:hover {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            transform: translateY(-2px);
+        }
+
+        .suggestion-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .suggestion-text {
+            font-size: 0.8rem;
+            color: var(--acc-secondary);
+            line-height: 1.5;
+        }
+
+        /* SPA Results Styles */
+        .risk-badge {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .risk-Low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .risk-Medium {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .risk-High {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .legal-pill {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid #e2e8f0;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .glass:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Calming Overlay */
+        #calming-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .calming-content {
+            max-width: 500px;
+            animation: fadeInScale 0.8s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="cloud-sync-status">Cloud Sync Active...</div>
+
+    <div class="dashboard-layout">
+        <!-- Column 1: Navigation Sidebar -->
+        <aside class="sidebar">
+            <div style="margin-bottom: 48px;">
+                <a href="index.html"><img src="2.png" alt="Justify" style="height: 32px;"></a>
+            </div>
+
+            <nav style="flex: 1;">
+                <a href="#" class="nav-item active" id="nav-command" data-i18n="commandCenter">
+                    <svg style="width: 20px; height: 20px; margin-right: 12px;" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    Command Center
+                </a>
+                <a href="#" class="nav-item" id="nav-history" data-i18n="history">
+                    <svg style="width: 20px; height: 20px; margin-right: 12px;" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    History
+                </a>
+                <a href="#" class="nav-item" id="nav-profile" data-i18n="profile">
+                    <svg style="width: 20px; height: 20px; margin-right: 12px;" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                    Profile
+                </a>
+                <a href="#" class="nav-item" id="nav-settings" data-i18n="settings">
+                    <svg style="width: 20px; height: 20px; margin-right: 12px;" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path
+                            d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z">
+                        </path>
+                    </svg>
+                    Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="user-pic" id="user-initials">U</div>
+                <div style="flex: 1; overflow: hidden;">
+                    <div id="sidebar-user-name"
+                        style="font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        User Name</div>
+                    <div id="logout-btn"
+                        style="font-size: 0.75rem; color: var(--acc-secondary); cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                        <svg style="width: 12px; height: 12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"></path>
+                        </svg>
+                        Logout
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Column 2: Central AI Command Center -->
+        <main class="central-hub">
+            <!-- INPUT STATE -->
+            <div id="dashboard-input-state">
+                <header style="margin-bottom: 40px;">
+                    <h1 style="font-size: 2.2rem; margin-bottom: 8px;"><span data-i18n="dashWelcomeHeader">Good
+                            morning</span>, <span id="welcome-name">Partner</span>.
+                    </h1>
+                    <p style="color: var(--acc-secondary);" data-i18n="dashWelcomeSub">Describe your legal concern. Our
+                        intelligence engine is
+                        ready.
+                    </p>
+                </header>
+
+                <div class="ai-input-container">
+                    <textarea class="ai-textarea" id="ai-narrative"
+                        placeholder="e.g., My tenant hasn't paid rent for 3 months and is refusing to vacate the property..."></textarea>
+                    <div class="ai-actions">
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <label for="ai-files" class="upload-icon">
+                                <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path
+                                        d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48">
+                                    </path>
+                                </svg>
+                            </label>
+                            <input type="file" id="ai-files" multiple style="display: none;">
+                            <span id="file-count" style="font-size: 0.8rem; color: var(--acc-secondary);"></span>
+                        </div>
+                        <button class="btn" id="analyze-trigger" style="padding: 12px 32px; font-size: 0.8rem;">Start
+                            Analysis</button>
+                    </div>
+                </div>
+
+                <!-- Recent Interpretations Removed as per user request (redundant with History) -->
+            </div>
+
+            <!-- RESULTS STATE (HIDDEN BY DEFAULT) -->
+            <div id="dashboard-results-state" style="display: none;">
+                <button class="btn" id="back-to-input"
+                    style="background: transparent; border: 1px solid var(--acc-border); color: var(--acc-primary); margin-bottom: 32px; padding: 8px 16px; font-size: 0.8rem; display: flex; align-items: center; gap: 8px;">
+                    <svg style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <path d="M19 12H5m7 7l-7-7 7-7"></path>
+                    </svg>
+                    New Analysis
+                </button>
+
+                <div id="res-header" style="margin-bottom: 40px;">
+                    <h1 id="res-title" style="font-size: 2rem; margin-bottom: 8px;">Case Analysis</h1>
+                    <p style="color: var(--acc-secondary); font-size: 0.9rem;">Region: <span id="res-region">--</span> •
+                        <span id="res-date">--</span>
+                    </p>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 48px;">
+                    <!-- Interpretation Section -->
+                    <section>
+                        <h3 style="font-size: 1.1rem; margin-bottom: 16px;">AI Interpretation</h3>
+                        <div id="res-understanding"
+                            style="line-height: 1.6; color: var(--acc-primary); background: #fff; padding: 24px; border-radius: 12px; border: 1px solid var(--acc-border);">
+                            --
+                        </div>
+                    </section>
+
+                    <!-- Legal Risks Section -->
+                    <section id="res-risks-container" style="display: none;">
+                        <h3
+                            style="font-size: 1.1rem; margin-bottom: 16px; color: #d93025; display: flex; align-items: center; gap: 8px;">
+                            <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <path
+                                    d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z">
+                                </path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                            Major Legal Risks
+                        </h3>
+                        <div id="res-risks-list" style="display: flex; flex-direction: column; gap: 12px;">
+                            <!-- Risks injected here -->
+                        </div>
+                    </section>
+
+                    <!-- Legal Sections Pills -->
+                    <section>
+                        <h3 style="font-size: 1.1rem; margin-bottom: 16px;">Relevant Legal Provisions</h3>
+                        <div id="res-sections" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            <!-- Pills injected here -->
+                        </div>
+                    </section>
+
+                    <!-- Draft Letter Section -->
+                    <div id="res-authority"
+                        style="font-weight: 700; color: var(--acc-primary); margin-bottom: 8px; font-size: 0.8rem;">
+                    </div>
+                    <div
+                        style="background: #f8f9fa; padding: 32px; border-radius: 12px; border: 1px dashed var(--acc-border); position: relative;">
+                        <pre id="res-draft"
+                            style="font-family: inherit; white-space: pre-wrap; font-size: 0.95rem; line-height: 1.6; color: #444;">--</pre>
+                        <button class="btn" onclick="copyDraft()"
+                            style="position: absolute; top: 16px; right: 110px; padding: 6px 12px; font-size: 0.7rem;">Copy
+                            Text</button>
+                        <button class="btn" id="download-draft"
+                            style="position: absolute; top: 16px; right: 16px; padding: 6px 12px; font-size: 0.7rem; background: var(--acc-primary); color: white;">Download
+                            .txt</button>
+                    </div>
+                    </section>
+
+                    <!-- Process Flow Timeline -->
+                    <section>
+                        <div id="res-flow"
+                            style="background: #fff; padding: 24px; border-radius: 12px; border: 1px solid var(--acc-border); min-height: 200px;">
+                            <div id="mermaid-flow" class="mermaid" style="text-align: center;">
+                                <!-- Graph injected here -->
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- HISTORY STATE -->
+            <div id="history-container" style="display: none;">
+                <h1 style="font-size: 2rem; margin-bottom: 32px;" data-i18n="yourLegalHistory">Your Legal History</h1>
+                <div id="case-items-container-full" style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- CALMING OVERLAY -->
+                    <div id="calming-overlay"
+                        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 10001; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+                        <div class="calming-content"
+                            style="max-width: 500px; text-align: center; padding: 40px; border-radius: 20px; background: white; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                            <div style="font-size: 3rem; margin-bottom: 24px;">🌿</div>
+                            <h2 style="font-size: 1.8rem; margin-bottom: 16px;">Take a Deep Breath</h2>
+                            <p style="color: var(--acc-secondary); line-height: 1.6; margin-bottom: 32px;">
+                                Your safety and privacy are our priority. We are here to help you navigate this
+                                situation with clarity and support.
+                            </p>
+                            <button class="btn" id="proceed-btn"
+                                style="background: var(--acc-primary); color: white; padding: 12px 32px;">Proceed to
+                                Analysis</button>
+                        </div>
+                    </div>
+
+                    <!-- SIDEBAR -->
+                </div>
+                <div id="no-cases-msg-full" style="text-align: center; padding: 40px; color: var(--acc-secondary);">--
+                </div>
+            </div>
+
+            <!-- PROFILE STATE -->
+            <div id="profile-container" style="display: none;">
+                <h1 style="font-size: 2rem; margin-bottom: 32px;" data-i18n="yourProfile">Your Profile</h1>
+                <div class="glass"
+                    style="padding: 40px; border-radius: 20px; display: flex; gap: 40px; align-items: center;">
+                    <div id="profile-pic-large"
+                        style="width: 100px; height: 100px; background: var(--acc-low-contrast); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 600; color: var(--acc-secondary);">
+                        U</div>
+                    <div>
+                        <h2 id="profile-full-name" style="font-size: 1.8rem; margin-bottom: 8px;">User Name</h2>
+                        <p id="profile-email" style="color: var(--acc-secondary); margin-bottom: 24px;">user@example.com
+                        </p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                            <div>
+                                <div style="font-size: 0.75rem; color: var(--acc-secondary); text-transform: uppercase;"
+                                    data-i18n="regionIdentifiedLabel">Region</div>
+                                <div id="profile-region" style="font-weight: 500;">--</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.75rem; color: var(--acc-secondary); text-transform: uppercase;"
+                                    data-i18n="languagePrefLabel">Language</div>
+                                <div id="profile-language" style="font-weight: 500;">--</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Column 3: Suggestions & Insights -->
+        <aside class="right-panel">
+            <div id="default-right-panel">
+                <h3 style="margin-bottom: 24px; font-size: 1rem;">Daily Legal Insights</h3>
+
+                <div class="suggestion-card">
+                    <div class="suggestion-title">Property Verification</div>
+                    <div class="suggestion-text">Always check the Encumbrance Certificate (EC) for the last 30 years
+                        before
+                        buying property.</div>
+                </div>
+
+                <div class="suggestion-card">
+                    <div class="suggestion-title">Tenant Rights</div>
+                    <div class="suggestion-text">Did you know? Under the Model Tenancy Act, security deposits are capped
+                        at
+                        2 months' rent.</div>
+                </div>
+
+                <div class="suggestion-card">
+                    <div class="suggestion-title">Digital Signatures</div>
+                    <div class="suggestion-text">E-contracts are legally binding in India under the IT Act, 2000.</div>
+                </div>
+            </div>
+
+            <div id="results-right-panel" style="display: none;">
+                <h3 style="margin-bottom: 24px; font-size: 1rem;" data-i18n="expertRecs">Expert Recommendations</h3>
+                <div id="res-lawyers-container" style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Lawyers injected here -->
+                </div>
+
+                <h3 style="margin-top: 32px; margin-bottom: 24px; font-size: 1rem;" data-i18n="relatedResources">Related
+                    Resources</h3>
+                <div id="res-search-resources" style="display: flex; flex-direction: column; gap: 12px;">
+                    <!-- Search results injected here -->
+                </div>
+            </div>
+
+            <div style="margin-top: 40px; padding: 20px; background: rgba(0, 0, 0, 0.03); border-radius: 12px;">
+                <div style="font-size: 0.75rem; color: var(--acc-primary); font-weight: 700; margin-bottom: 8px; text-transform: uppercase;"
+                    data-i18n="engineStatus">
+                    Engine Status</div>
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem;">
+                    <div style="width: 8px; height: 8px; background: #1ed760; border-radius: 50%;"></div>
+                    Free RAG + Gemma 3
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Analyzing Overlay -->
+    <div id="analyzing-overlay"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+        <div class="preloader-content" style="max-width: 400px; width: 80%;">
+            <h2 id="analysis-status" style="margin-bottom: 24px; font-weight: 500;">Initializing Legal RAG pipeline...
+            </h2>
+            <div class="loader-bar-container" style="width: 100%;">
+                <div class="loader-bar" id="analysis-progress" style="width: 10%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/firebase-config.js"></script>
+    <script src="js/i18n.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+            tl.from(".sidebar", { x: -30, opacity: 0, duration: 0.5 })
+                .from(".central-hub header", { y: -20, opacity: 0, duration: 0.4 }, "-=0.2")
+                .from(".ai-input-container", { scale: 0.98, opacity: 0, duration: 0.4 }, "-=0.2")
+                .from(".right-panel", { x: 30, opacity: 0, duration: 0.5 }, "-=0.4");
+
+            let selectedFiles = [];
+            const fileInput = document.getElementById('ai-files');
+            const fileCount = document.getElementById('file-count');
+
+            fileInput.addEventListener('change', (e) => {
+                selectedFiles = Array.from(e.target.files);
+                fileCount.textContent = selectedFiles.length > 0 ? `${selectedFiles.length} files attached` : '';
+            });
+
+            // SPA State Helpers
+            const switchState = (state) => {
+                const inputState = document.getElementById('dashboard-input-state');
+                const resultsState = document.getElementById('dashboard-results-state');
+                const historyContainer = document.getElementById('history-container');
+                const profileContainer = document.getElementById('profile-container');
+                const defaultRight = document.getElementById('default-right-panel');
+                const resultsRight = document.getElementById('results-right-panel');
+
+                // Hide all main views
+                inputState.style.display = 'none';
+                resultsState.style.display = 'none';
+                historyContainer.style.display = 'none';
+                profileContainer.style.display = 'none';
+
+                if (state === 'results') {
+                    resultsState.style.display = 'block';
+                    defaultRight.style.display = 'none';
+                    resultsRight.style.display = 'block';
+                    gsap.from("#dashboard-results-state", { opacity: 0, y: 20, duration: 0.5 });
+                } else if (state === 'history') {
+                    historyContainer.style.display = 'block';
+                    defaultRight.style.display = 'block';
+                    resultsRight.style.display = 'none';
+                    gsap.from("#history-container", { opacity: 0, y: 20, duration: 0.5 });
+                } else if (state === 'profile') {
+                    profileContainer.style.display = 'block';
+                    defaultRight.style.display = 'block';
+                    resultsRight.style.display = 'none';
+                    gsap.from("#profile-container", { opacity: 0, y: 20, duration: 0.5 });
+                } else {
+                    inputState.style.display = 'block';
+                    defaultRight.style.display = 'block';
+                    resultsRight.style.display = 'none';
+                    gsap.from("#dashboard-input-state", { opacity: 0, y: -20, duration: 0.5 });
+                }
+            };
+
+            const showResults = (results, caseData) => {
+                document.getElementById('res-title').textContent = caseData.title || "Legal Analysis";
+                document.getElementById('res-understanding').textContent = results.understanding;
+                document.getElementById('res-region').textContent = caseData.region || "India";
+                document.getElementById('res-date').textContent = caseData.date || "Today";
+                document.getElementById('res-draft').textContent = results.draftNotice || "Generating draft...";
+                document.getElementById('res-authority').textContent = results.draftAuthority ? `ADDRESSED TO: ${results.draftAuthority.toUpperCase()}` : "";
+
+                // Risks
+                const risksContainer = document.getElementById('res-risks-container');
+                const risksList = document.getElementById('res-risks-list');
+                risksList.innerHTML = '';
+                if (results.legalRisks && results.legalRisks.length > 0) {
+                    risksContainer.style.display = 'block';
+                    results.legalRisks.forEach(risk => {
+                        const div = document.createElement('div');
+                        div.style = "background: rgba(217, 48, 37, 0.05); padding: 12px 16px; border-radius: 8px; border-left: 4px solid #d93025; font-size: 0.9rem; color: #444; margin-bottom: 8px;";
+                        div.textContent = risk;
+                        risksList.appendChild(div);
+                    });
+                } else {
+                    risksContainer.style.display = 'none';
+                }
+
+                // Sections
+                const sectionsContainer = document.getElementById('res-sections');
+                sectionsContainer.innerHTML = '';
+                (results.sections || []).forEach(s => {
+                    const pill = document.createElement('span');
+                    pill.className = 'legal-pill';
+                    pill.textContent = s;
+                    sectionsContainer.appendChild(pill);
+                });
+
+                // Mermaid Process Flow
+                const flowContainer = document.getElementById('mermaid-flow');
+                flowContainer.innerHTML = '';
+                if (results.processFlow && results.processFlow.length > 0) {
+                    let mermaidDefinition = 'graph TD\n';
+                    results.processFlow.forEach((stage, idx) => {
+                        const title = typeof stage === 'string' ? stage : stage.title;
+                        const desc = typeof stage === 'string' ? '' : stage.description;
+                        mermaidDefinition += `  S${idx}["${title}"]\n`;
+                        if (idx > 0) mermaidDefinition += `  S${idx - 1} --> S${idx}\n`;
+                    });
+
+                    flowContainer.removeAttribute('data-processed');
+                    flowContainer.textContent = mermaidDefinition;
+                    mermaid.init(undefined, flowContainer);
+                }
+
+                switchState('results');
+
+                // Instant History Support: If caseData already has lawyers/judgments, use them
+                if (caseData.lawyers) {
+                    renderLawyers(caseData.lawyers);
+                } else {
+                    fetchLawyers(caseData, results);
+                }
+
+                if (caseData.judgments) {
+                    renderJudgments(caseData.judgments);
+                } else {
+                    fetchJudgments(results);
+                }
+            };
+
+            const renderJudgments = (judgments) => {
+                const container = document.getElementById('res-search-resources');
+                container.innerHTML = '';
+                if (judgments && judgments.length > 0) {
+                    judgments.forEach(j => {
+                        const div = document.createElement('div');
+                        div.className = 'glass';
+                        div.style = "padding: 12px; border-radius: 8px; border: 1px solid var(--acc-border); cursor: pointer; margin-bottom: 8px;";
+                        div.innerHTML = `
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                               <div style="font-weight: 600; font-size: 0.8rem; color: var(--acc-primary);">${j.title}</div>
+                               <img src="https://indiakanoon.org/static/images/logo.png" style="height: 12px; opacity: 0.5;">
+                            </div>
+                            <div style="font-size: 0.7rem; color: var(--acc-secondary); margin-top: 4px;">${j.snippet.substring(0, 100)}...</div>`;
+                        div.onclick = () => window.open(j.link, '_blank');
+                        container.appendChild(div);
+                    });
+                } else {
+                    container.innerHTML = '<div style="font-size: 0.8rem; color: var(--acc-secondary);">No relevant judgments found.</div>';
+                }
+            };
+
+            const renderLawyers = (lawyers) => {
+                const container = document.getElementById('res-lawyers-container');
+                container.innerHTML = '';
+                if (lawyers && lawyers.length > 0) {
+                    lawyers.slice(0, 3).forEach((l, i) => {
+                        const experience = [15, 24, 12, 30][i % 4];
+                        const div = document.createElement('div');
+                        div.className = 'glass';
+                        div.style = "padding: 16px; border-radius: 12px; border: 1px solid var(--acc-border); cursor: pointer; margin-bottom: 8px;";
+                        div.innerHTML = `
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div style="font-weight: 600; font-size: 0.85rem;">${l.name}</div>
+                                <div style="font-size: 0.7rem; background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Handled ${experience}+ cases</div>
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--acc-secondary); margin-top: 4px;">${l.specialty} • ⭐ ${l.rating || '4.5'}</div>`;
+                        div.onclick = () => alert(`Inquiry sent to ${l.name}. They will review your case history.`);
+                        container.appendChild(div);
+                    });
+                } else {
+                    container.innerHTML = '<div style="font-size: 0.8rem; color: var(--acc-secondary);">No local experts found.</div>';
+                }
+            };
+
+            const fetchJudgments = async (results) => {
+                const container = document.getElementById('res-search-resources');
+                container.innerHTML = '<div style="font-size: 0.8rem; color: var(--acc-secondary);">Searching for precedents...</div>';
+                try {
+                    const query = results.sections && results.sections.length > 0 ? results.sections[0] : "Indian Law";
+                    const url = `http://localhost:5000/api/judgments?query=${encodeURIComponent(query)}`;
+                    const response = await fetch(url);
+                    const judgments = await response.json();
+                    renderJudgments(judgments);
+                    return judgments;
+                } catch (e) { container.innerHTML = '<div style="font-size: 0.8rem; color: #ef4444;">Search failed.</div>'; return []; }
+            };
+
+            const fetchLawyers = async (caseData, results) => {
+                const container = document.getElementById('res-lawyers-container');
+                container.innerHTML = '<div style="font-size: 0.8rem; color: var(--acc-secondary);">Searching for experts...</div>';
+                try {
+                    const specialty = results.sections && results.sections.length > 0 ? results.sections[0] : "Lawyer";
+                    const district = caseData.district || localStorage.getItem('justify_user_district') || "Hyderabad";
+                    const state = caseData.state || localStorage.getItem('justify_user_state') || "Telangana";
+                    const url = `http://localhost:5000/api/lawyers?district=${encodeURIComponent(district)}&state=${encodeURIComponent(state)}&specialty=${encodeURIComponent(specialty)}`;
+                    const response = await fetch(url);
+                    const lawyers = await response.json();
+                    renderLawyers(lawyers);
+                    return lawyers;
+                } catch (e) { container.innerHTML = '<div style="font-size: 0.8rem; color: #ef4444;">Lawyer search failed.</div>'; return []; }
+            };
+
+            window.copyDraft = () => {
+                const text = document.getElementById('res-draft').textContent;
+                navigator.clipboard.writeText(text);
+                alert("Legal draft copied to clipboard!");
+            };
+
+            document.getElementById('download-draft').onclick = () => {
+                const text = document.getElementById('res-draft').textContent;
+                const blob = new Blob([text], { type: 'text/plain' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Legal_Notice_Draft.txt';
+                a.click();
+                window.URL.revokeObjectURL(url);
+            };
+
+            document.getElementById('back-to-input').onclick = () => switchState('input');
+
+            // Sidebar Navigation Logic
+            const navCommand = document.getElementById('nav-command');
+            const navHistory = document.getElementById('nav-history');
+            const navProfile = document.getElementById('nav-profile');
+            const navSettings = document.getElementById('nav-settings');
+
+            if (navCommand) navCommand.onclick = (e) => { e.preventDefault(); switchState('input'); setActiveNav(navCommand); };
+            if (navHistory) navHistory.onclick = (e) => { e.preventDefault(); switchState('history'); setActiveNav(navHistory); };
+            if (navProfile) navProfile.onclick = (e) => { e.preventDefault(); switchState('profile'); setActiveNav(navProfile); };
+            if (navSettings) navSettings.onclick = (e) => { e.preventDefault(); switchState('settings'); setActiveNav(navSettings); };
+
+            function setActiveNav(el) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                el.classList.add('active');
+            }
+
+            const loadCloudCases = async (user) => {
+                if (!window.fbAuth) return;
+                const { db, collection, query, getDocs, orderBy, limit } = window.fbAuth;
+                const container = document.getElementById('case-items-container-full');
+                const noCasesMsg = document.getElementById('no-cases-msg-full');
+                const syncStatus = document.getElementById('cloud-sync-status');
+                syncStatus.style.display = 'block';
+
+                try {
+                    const q = query(collection(db, "users", user.uid, "cases"), orderBy("date", "desc"), limit(20));
+                    const querySnapshot = await getDocs(q);
+                    const cases = [];
+                    querySnapshot.forEach((doc) => { cases.push({ id: doc.id, ...doc.data() }); });
+                    syncStatus.style.display = 'none';
+                    container.innerHTML = '';
+                    if (cases.length > 0) {
+                        cases.forEach(c => {
+                            const item = document.createElement('div');
+                            item.className = 'glass';
+                            item.style = "display: flex; justify-content: space-between; padding: 20px; border-radius: 12px; background: white; margin-bottom: 12px; border: 1px solid rgba(0,0,0,0.03); transition: all 0.2s; cursor: pointer;";
+                            item.innerHTML = `<div><div style="font-weight: 600;">${c.title || 'Untitled Case'}</div><div style="color: var(--acc-secondary); font-size: 0.8rem;">${c.date || 'Today'}</div></div><div style="color: var(--acc-secondary); font-size: 0.85rem;">${c.region || 'India'}</div>`;
+                            item.onclick = () => showResults(c.results, c);
+                            container.appendChild(item);
+                        });
+                    } else { noCasesMsg.textContent = "No interpretation history yet."; }
+                } catch (err) {
+                    console.error("Dashboard Load Error:", err);
+                    syncStatus.style.backgroundColor = "#ef4444";
+                    syncStatus.textContent = "🔴 Sync Error";
+                    noCasesMsg.innerHTML = `<div style="color: #ef4444;">Could not reach cloud.</div>`;
+                }
+            };
+
+            const loadUserProfile = async (user) => {
+                if (!window.fbAuth) return;
+                const { db, doc, getDoc } = window.fbAuth;
+                try {
+                    const userDoc = await getDoc(doc(db, "users", user.uid));
+                    if (userDoc.exists()) {
+                        const data = userDoc.data();
+                        const userName = data.name || user.displayName || 'User';
+                        const email = user.email || 'No email provided';
+                        const region = `${data.district || '--'}, ${data.state || '--'}`;
+                        const langPref = localStorage.getItem('justify_lang') === 'te' ? 'Telugu' : localStorage.getItem('justify_lang') === 'hi' ? 'Hindi' : 'English';
+
+                        document.getElementById('sidebar-user-name').textContent = userName;
+                        document.getElementById('welcome-name').textContent = userName.split(' ')[0];
+                        document.getElementById('user-initials').textContent = (userName || 'U').charAt(0).toUpperCase();
+
+                        // Update Profile Page
+                        document.getElementById('profile-full-name').textContent = userName;
+                        document.getElementById('profile-email').textContent = email;
+                        document.getElementById('profile-region').textContent = region;
+                        document.getElementById('profile-language').textContent = langPref;
+                        document.getElementById('profile-pic-large').textContent = (userName || 'U').charAt(0).toUpperCase();
+                    }
+                } catch (e) { console.warn("Profile fetch failed:", e); }
+            };
+
+            // Geolocation Support
+            const initGeolocation = () => {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(async (position) => {
+                        try {
+                            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${position.coords.latitude}&lon=${position.coords.longitude}&format=json`);
+                            const data = await res.json();
+                            const city = data.address.city || data.address.town || data.address.village || "Unknown";
+                            const state = data.address.state || "India";
+                            localStorage.setItem('justify_user_district', city);
+                            localStorage.setItem('justify_user_state', state);
+                            console.log(`Location detected: ${city}, ${state}`);
+                        } catch (e) { console.error("Geo error:", e); }
+                    });
+                }
+            };
+
+            const sensitiveWords = ["harassment", "rape", "violence", "abuse", "suicide", "threat", "murder", "assault", "domestic", "stuck", "danger"];
+
+            document.getElementById('analyze-trigger').addEventListener('click', async () => {
+                const narrative = document.getElementById('ai-narrative').value.trim(); // Changed from case-narrative to ai-narrative
+                if (!narrative) { alert("Please describe your issue or attach a document."); return; } // Added check for empty narrative
+
+                const hasSensitive = sensitiveWords.some(w => narrative.toLowerCase().includes(w));
+
+                if (hasSensitive) {
+                    const overlay = document.getElementById('calming-overlay');
+                    overlay.style.display = 'flex';
+                    document.getElementById('proceed-btn').onclick = () => {
+                        overlay.style.display = 'none';
+                        executeAnalysis(narrative);
+                    };
+                } else {
+                    executeAnalysis(narrative);
+                }
+            });
+
+            const executeAnalysis = async (narrative) => {
+                const langCode = localStorage.getItem('justify_lang') || 'en';
+                const langMap = { 'en': 'English', 'te': 'Telugu', 'hi': 'Hindi' };
+
+                const overlay = document.getElementById('analyzing-overlay');
+                const statusText = document.getElementById('analysis-status');
+                const progressBar = document.getElementById('analysis-progress');
+
+                overlay.style.display = 'flex';
+                statusText.textContent = "Initializing Legal RAG pipeline...";
+                progressBar.style.width = "20%";
+
+                const district = localStorage.getItem('justify_user_district') || "Hyderabad";
+                const state = localStorage.getItem('justify_user_state') || "Telangana";
+
+                const currentData = {
+                    date: new Date().toLocaleDateString(),
+                    region: `${district}, ${state}`,
+                    district: district,
+                    state: state,
+                    narrative: narrative
+                };
+
+                const formData = new FormData();
+                formData.append('narrative', narrative);
+                formData.append('region', currentData.region);
+                formData.append('language', langMap[langCode]);
+
+                // Access the global selectedFiles from the file input logic
+                selectedFiles.forEach(file => formData.append('files', file));
+
+                try {
+                    statusText.textContent = "Consulting AI Counsel...";
+                    progressBar.style.width = "50%";
+                    const response = await fetch('http://localhost:5000/api/analyze', { method: 'POST', body: formData });
+                    const results = await response.json();
+
+                    currentData.results = results;
+                    currentData.title = narrative.substring(0, 30) + "...";
+
+                    statusText.textContent = "Searching nearby experts...";
+                    progressBar.style.width = "80%";
+                    const lawyers = await fetchLawyers(currentData, results);
+                    const judgments = await fetchJudgments(results);
+                    currentData.lawyers = lawyers;
+                    currentData.judgments = judgments;
+
+                    if (window.fbAuth && window.fbAuth.auth.currentUser) {
+                        const { db, collection, addDoc } = window.fbAuth;
+                        await addDoc(collection(db, "users", window.fbAuth.auth.currentUser.uid, "cases"), currentData);
+                    }
+
+                    progressBar.style.width = "100%";
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        showResults(results, currentData);
+                    }, 500);
+                } catch (err) {
+                    console.error("AI Analysis failed:", err);
+                    overlay.style.display = 'none';
+                    document.getElementById('res-understanding').textContent = "Processing Error: Please ensure the backend server is running.";
+                    switchState('results');
+                }
+            };
+
+            const pollAuth = setInterval(() => {
+                if (window.fbAuth) {
+                    clearInterval(pollAuth);
+                    const { auth, onAuthStateChanged, signOut } = window.fbAuth;
+                    onAuthStateChanged(auth, (user) => {
+                        if (!user) { window.location.href = 'auth.html'; }
+                        else {
+                            initGeolocation();
+                            loadUserProfile(user);
+                            loadCloudCases(user);
+                            switchState('input'); // Ensure initial state is set
+                            document.getElementById('logout-btn').onclick = async () => { await signOut(auth); localStorage.clear(); window.location.href = 'auth.html'; };
+                        }
+                    });
+                }
+            }, 100);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,20 @@
+INDIAN PENAL CODE (IPC) - SELECTED SECTIONS FOR RAG
+--------------------------------------------------
+
+Section 300: Murder
+Except in the cases hereinafter excepted, culpable homicide is murder, if the act by which the death is caused is done with the intention of causing death...
+
+Section 302: Punishment for Murder
+Whoever commits murder shall be punished with death, or imprisonment for life, and shall also be liable to fine.
+
+Section 378: Theft
+Whoever, intending to take dishonestly any moveable property out of the possession of any person without that person's consent, moves that property in order to such taking, is said to commit theft.
+
+Section 405: Criminal Breach of Trust
+Whoever, being in any manner entrusted with property, or with any dominion over property, dishonestly misappropriates or converts to his own use that property...
+
+Section 420: Cheating and dishonestly inducing delivery of property
+Whoever cheats and thereby dishonestly induces the person deceived to deliver any property to any person... shall be punished with imprisonment for a term which may extend to seven years.
+
+Section 498A: Husband or relative of husband of a woman subjecting her to cruelty
+Whoever, being the husband or the relative of the husband of a woman, subjects such woman to cruelty shall be punished with imprisonment for a term which may extend to three years.
